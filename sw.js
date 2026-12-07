@@ -1,7 +1,7 @@
 // 설교 원고 자동넘김: 앱 파일을 기기에 저장해 두고, 인터넷이 없어도 화면은 열리게 합니다.
 // (음성 인식은 인터넷이 있어야 합니다.)
 // 앱을 고쳐서 다시 올릴 때는 VERSION 숫자를 하나 올리면 모든 기기가 새 파일을 받습니다.
-const VERSION = 'v29';
+const VERSION = 'v30';
 const APP = 'sermon-app-' + VERSION, FONTS = 'sermon-fonts';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
