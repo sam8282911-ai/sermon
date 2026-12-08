@@ -4,6 +4,7 @@
 
 - 앱 주소: https://sam8282911-ai.github.io/sermon/
 - 개발: 총신신대원 황성민 전도사 · 8282911a@naver.com
+- 개인정보 처리방침: https://sam8282911-ai.github.io/sermon/privacy.html
 
 ## 저작권
 

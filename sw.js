@@ -1,9 +1,9 @@
 // 설교 원고 자동넘김: 앱 파일을 기기에 저장해 두고, 인터넷이 없어도 화면은 열리게 합니다.
 // (음성 인식은 인터넷이 있어야 합니다.)
 // 앱을 고쳐서 다시 올릴 때는 VERSION 숫자를 하나 올리면 모든 기기가 새 파일을 받습니다.
-const VERSION = 'v1.2';
+const VERSION = 'v1.3';
 const APP = 'sermon-app-' + VERSION, FONTS = 'sermon-fonts';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+const FILES = ['./', './index.html', './privacy.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   // 브라우저가 예전에 받아 둔 파일이 아니라 서버의 새 파일을 받아 둡니다.
@@ -26,8 +26,14 @@ self.addEventListener('fetch', e => {
       .then(r => { if (r.ok) c.put(req, r.clone()); return r; }));
     e.waitUntil(update.catch(() => {}));
     e.respondWith(caches.open(APP).then(async c => {
-      const hit = (await c.match(req, {ignoreSearch: true})) || (req.mode === 'navigate' ? await c.match('./index.html') : undefined);
-      return hit || update;
+      const hit = await c.match(req, {ignoreSearch: true});
+      if (hit) return hit;
+      // 저장해 둔 것이 없으면 서버에서 받습니다. 인터넷이 없을 때 쪽을 열려고 했다면 저장해 둔 앱 화면을 보여 줍니다.
+      return update.catch(async err => {
+        const app = req.mode === 'navigate' ? await c.match('./index.html') : undefined;
+        if (app) return app;
+        throw err;
+      });
     }));
   } else if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com'){
     // 글꼴은 한 번 받으면 기기에 두고 씁니다.
