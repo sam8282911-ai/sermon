@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>설교 원고 자동넘김 프로그램</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a3741">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="설교 원고를 띄워 두면, 말하는 소리를 듣고 따라가다가 쪽 끝에서 다음 쪽으로 저절로 넘겨 주는 앱입니다. 개발자에게 키를 받은 분만 쓸 수 있습니다.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://sam8282911-ai.github.io/sermon/">
+<meta property="og:title" content="설교 원고 자동넘김 프로그램">
+<meta property="og:description" content="원고를 읽으면 말소리를 듣고 따라오다가 다음 쪽으로 저절로 넘겨 줍니다. 키를 받은 분만 쓸 수 있습니다.">
+<meta property="og:image" content="https://sam8282911-ai.github.io/sermon/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="설교 원고 자동넘김: 태블릿에 띄운 원고가 다음 쪽으로 넘어가는 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..800&family=Noto+Serif+KR:wght@400..900&display=swap">
+<style>
+/* 색과 단추는 앱과 같습니다. 짙은 청록 바탕에 흰 카드 하나, 그 아래 금빛 명판. */
+:root{
+  color-scheme:light;
+  --bg:#eceeee; --paper:#ffffff; --sunk:#f3f5f5; --ink:#0f1719; --soft:#465257; --dim:#7a868a;
+  --line:#d2d8d9; --mark:#0a6273; --onmark:#ffffff; --markbg:#d8edf0; --warn:#9a3a0d; --warnbg:#fde7da;
+  --rail:#0a3741; --rail2:#0f4a57; --railsoft:#c3d8dc;
+  --sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --serif:"Noto Serif KR","AppleMyungjo","Batang",serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --bg:#0a0f10; --paper:#151c1e; --sunk:#0d1315; --ink:#f4f7f7; --soft:#b9c5c8; --dim:#6f7b7f;
+  --line:#2d383b; --mark:#63cadb; --onmark:#03252c; --markbg:#123b45; --warn:#ffb593; --warnbg:#3e2516;
+  --rail:#06222a; --rail2:#0c3440; --railsoft:#a9c3c9;
+}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 var(--sans);-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,p{margin:0}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+[hidden]{display:none!important}
+.nb{white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:6px 18px;border-radius:14px;border:1.5px solid var(--line);
+  background:var(--paper);font-weight:700;font-size:16px;line-height:1.3;word-break:keep-all;touch-action:manipulation;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--mark)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.main{min-height:64px;border-color:var(--mark);background:var(--mark);color:var(--onmark);font-size:21px;font-weight:800;letter-spacing:-.02em}
+.btn.main:hover{filter:brightness(1.08)}
+input{width:100%;height:56px;border:1.5px solid var(--line);border-radius:14px;background:var(--sunk);padding:0 16px}
+input::placeholder{color:var(--dim);opacity:.6}
+.hint{font-size:16px;line-height:1.6;color:var(--soft);word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+.note{padding:12px 16px;border-radius:14px;background:var(--warnbg);color:var(--warn);font-size:15.5px;line-height:1.6;word-break:keep-all;text-align:left;text-wrap:pretty}
+.note .btn{display:flex;min-height:46px;margin:10px 0 2px;border-color:currentColor;background:none}
+.out{display:grid;gap:14px;text-align:center}
+.out .btn.main{width:100%}
+.alt{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px}
+.alt button{min-height:46px;padding:4px 2px;border:0;background:none;color:var(--mark);font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.card{background:var(--paper);border-radius:28px}
+
+/* ---------- 키 넣는 화면 ---------- */
+#gate{min-height:100%;display:grid;align-content:center;justify-items:center;gap:20px;
+  padding:calc(28px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  background:radial-gradient(120% 70% at 50% 0,var(--rail2),transparent 70%),var(--rail)}
+#gate>*{width:min(100%,470px)}
+#gate .card{display:grid;gap:22px;padding:36px 32px 30px;box-shadow:0 34px 70px -34px rgba(0,0,0,.65)}
+.top{display:grid;justify-items:center;gap:12px;text-align:center}
+.top .logo{width:98px;height:auto}
+.top h1{font:800 29px/1.25 var(--sans);letter-spacing:-.035em;word-break:keep-all}
+.top .hint{text-wrap:balance}
+#keyForm{display:grid;gap:16px}
+#keyIn{height:74px;border-radius:18px;text-align:center;font-size:clamp(25px,7.4vw,33px);font-weight:800;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#keyIn::placeholder{font-weight:500}
+#keyMsg:empty{display:none}
+#noKey{text-align:center;font-size:15px}
+.mine{display:grid;gap:10px;padding-top:20px;border-top:1px solid var(--line)}
+.mine .btn{justify-self:start}
+
+/* 명판: 앱의 명판과 같은 모양 */
+.dev{display:flex;align-items:center;gap:16px;padding:12px 18px 12px 12px;border-radius:20px;background:#072c35;border:1px solid rgba(231,200,122,.5);color:#fff;line-height:1.4}
+.dev .seal{flex:none;display:grid;justify-items:center;padding:12px 15px;border-radius:12px;font:800 15px/1.35 var(--sans);letter-spacing:-.01em;
+  color:#2a1c02;background:linear-gradient(100deg,#cfa244,#f3dfa2 48%,#d3a94d)}
+.dev .who{flex:1;display:grid;gap:2px}
+.dev .nm{font:700 17px/1.4 var(--serif);color:#f7e6b8;word-break:keep-all}
+.dev a{justify-self:start;padding:4px 0;color:#d8e8eb;font-size:15px;text-decoration:none;overflow-wrap:anywhere}
+.dev a:hover{text-decoration:underline}
+.dev button{flex:none;min-height:46px;padding:4px 14px;border:0;border-radius:12px;background:#fee500;color:#191600;font:700 15px/1.3 var(--sans)}
+.dev :focus-visible,.foot :focus-visible{outline-color:#fff}
+.foot{display:grid;gap:8px;justify-items:center;text-align:center;color:var(--railsoft);font-size:14px;line-height:1.6;word-break:keep-all;text-wrap:balance}
+.foot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px}
+.foot a{display:inline-flex;align-items:center;min-height:46px;color:#fff;font-size:16px;font-weight:700;text-underline-offset:5px;text-decoration-color:rgba(255,255,255,.45)}
+@media (max-width:479px){
+  #gate{gap:16px;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+  #gate .card{gap:18px;padding:26px 20px 22px;border-radius:24px}
+  .top .logo{width:78px}
+  .top h1{font-size:25px}
+  .dev{flex-wrap:wrap;gap:10px 14px;padding:12px}
+  .dev button{flex:1 1 100%}
+}
+/* 세워 쓰는 태블릿: 글씨와 칸을 더 크게 */
+@media (min-width:700px) and (min-height:1000px){
+  #gate>*{width:min(100%,560px)}
+  #gate .card{gap:28px;padding:46px 42px 40px}
+  .top .logo{width:122px}
+  .top h1{font-size:35px}
+  .hint{font-size:18px}
+  #keyIn{height:88px;font-size:40px}
+  .btn.main{min-height:74px;font-size:24px}
+}
+/* 가로로 눕힌 작은 화면: 카드와 명판을 옆으로 나란히 */
+@media (max-height:619px) and (min-width:700px){
+  #gate{grid-template-columns:minmax(0,470px) minmax(0,330px);justify-content:center;align-items:center;gap:12px 24px;padding-top:16px;padding-bottom:16px}
+  #gate .card{grid-row:1 / span 2;padding:22px 26px;gap:14px}
+  .top{gap:8px}
+  .top .logo{width:62px}
+  .top h1{font-size:25px}
+  #keyForm{gap:12px}
+  #keyIn{height:62px;font-size:28px}
+  .btn.main{min-height:56px}
+  .dev{flex-wrap:wrap}
+  .dev button{flex:1 1 100%}
+}
+@media (max-height:619px) and (min-width:700px) and (max-height:429px){.top .logo{display:none}}
+
+/* ---------- 휴대폰 리모컨 화면 ---------- */
+#remote{min-height:100%;display:grid;grid-template-rows:auto 1fr;gap:18px;max-width:600px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.rhead{display:grid;gap:5px;text-align:center}
+.rhead h1{font-size:18px;color:var(--soft);font-weight:700}
+.rcst{font-size:16px;color:var(--soft);word-break:keep-all}
+.rcst.ok{color:var(--mark);font-weight:700}
+.rpage{font:800 48px/1.15 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#rJoin{display:grid;gap:14px;align-self:start;padding:24px;border:1px solid var(--line)}
+#rJoin label{font-weight:700}
+#rJoin input{height:66px;text-align:center;font-size:28px;font-weight:800;letter-spacing:.08em}
+.rpad{display:grid;grid-template-rows:minmax(150px,2fr) minmax(96px,1fr) auto;gap:13px}
+.rbtn{display:flex;align-items:center;justify-content:center;gap:12px;border:2px solid var(--line);border-radius:28px;background:var(--paper);font:800 28px var(--sans);
+  letter-spacing:-.02em;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.rbtn .i{width:36px;height:36px;stroke-width:2.6}
+.rbtn.nx{background:var(--mark);border-color:var(--mark);color:var(--onmark);font-size:42px}
+.rbtn.nx .i{width:52px;height:52px}
+.rbtn:active{transform:scale(.98);filter:brightness(.92)}
+.rbtn:disabled{opacity:.35}
+.rrow{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.rrow .rbtn{height:84px;font-size:20px}
+#rMic.on{background:var(--warnbg);color:var(--warn);border-color:var(--warn)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 76 64">
+    <path d="M4 20a17 17 0 0 1 0 24M11 25.5a9.5 9.5 0 0 1 0 13" fill="none" stroke="var(--mark)" stroke-width="3.6" stroke-linecap="round"/>
+    <rect x="34" y="7" width="34" height="47" rx="5" fill="var(--paper)" stroke="var(--mark)" stroke-width="2.5" opacity=".55"/>
+    <path d="M24 12h24l9 9v35a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z" fill="var(--paper)" stroke="var(--mark)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M48 12v9h9" fill="none" stroke="var(--mark)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M26 37h25" stroke="var(--mark)" stroke-width="7" stroke-linecap="round" opacity=".28"/>
+    <path d="M27 29h16M27 37h23M27 45h23M27 52h12" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+    <path d="M52 5q14-4 19 9" fill="none" stroke="var(--mark)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M65 12l6 3 2-7" fill="none" stroke="var(--mark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.8 5.5L8.3 12l6.5 6.5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.2 5.5l6.5 6.5-6.5 6.5"/></symbol>
+</svg>
+
+<main id="gate" hidden>
+  <div class="card">
+    <div class="top">
+      <svg class="logo" viewBox="0 0 76 64" aria-hidden="true"><use href="#i-logo"/></svg>
+      <h1>설교 원고 자동넘김</h1>
+      <p class="hint" id="lead">받으신 키를 넣어 주세요.<br>이 기기에서는 한 번만 넣으면 됩니다.</p>
+    </div>
+    <div class="out" id="inapp" hidden>
+      <button class="btn main" id="goOut" type="button"></button>
+      <p class="hint" id="goHow"></p>
+      <div class="alt"><button id="urlCopy" type="button">주소 복사</button><button id="stay" type="button">여기에서 키 넣기</button></div>
+    </div>
+    <form id="keyForm" autocomplete="off" novalidate>
+      <label class="vh" for="keyIn">키 숫자 12자리</label>
+      <input type="text" id="keyIn" inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="0000-0000-0000" aria-describedby="keyMsg">
+      <button class="btn main" id="keyGo" type="submit">시작하기</button>
+      <p class="hint" id="keyMsg" role="status"></p>
+      <p class="hint" id="noKey">키가 없으시면 아래로 문의해 주세요.</p>
+      <div class="note" id="samsung" hidden>삼성 인터넷에서는 말이 끊길 때마다 알림음이 날 수 있습니다. Chrome에서 여시면 훨씬 덜 납니다.<button class="btn" id="goChrome" type="button">Chrome으로 열기</button></div>
+    </form>
+    <section class="mine" id="mine" aria-label="이 기기의 원고" hidden>
+      <p class="hint" id="mineTxt"></p>
+      <div id="mineLock" hidden>
+        <label class="vh" for="passIn">잠금 비밀번호</label>
+        <input type="password" id="passIn" autocomplete="current-password" placeholder="앱의 잠금 비밀번호">
+      </div>
+      <button class="btn" id="mineOut" type="button">원고를 파일로 꺼내기</button>
+      <p class="hint" id="mineMsg" role="status"></p>
+    </section>
+  </div>
+  <div class="dev notranslate" translate="no">
+    <span class="seal"><span>키</span><span>문의</span></span>
+    <span class="who"><span class="nm">총신신대원 황성민 전도사</span><a href="mailto:8282911a@naver.com?subject=%5B%EC%84%A4%EA%B5%90%20%EC%9B%90%EA%B3%A0%20%EC%9E%90%EB%8F%99%EB%84%98%EA%B9%80%5D%20%ED%82%A4%20%EB%AC%B8%EC%9D%98">8282911a@naver.com</a></span>
+    <button type="button" id="kakao">카카오톡 ID 복사</button>
+  </div>
+  <div class="foot">
+    <nav aria-label="다른 화면"><a href="./?remote">휴대폰을 리모컨으로 쓰기</a><a href="privacy.html">개인정보 처리방침</a></nav>
+    <p id="kakaoMsg" role="status"></p>
+    <p class="notranslate" translate="no">이 프로그램의 저작권은 개발자에게 있습니다. <span class="nb">허락 없이 복제·수정·재배포할 수 없습니다.</span> <span class="nb">© 2026.12.4. 황성민.</span></p>
+  </div>
+</main>
+
+<main id="remote" hidden>
+  <div class="rhead">
+    <h1>원고넘김 리모컨</h1>
+    <div class="rcst" id="rSt">연결하는 중…</div>
+    <div class="rpage" id="rPage">– / –</div>
+    <div class="rcst" id="rMode"></div>
+  </div>
+  <form class="card" id="rJoin" hidden>
+    <label for="rCodeIn">태블릿 화면에 뜬 번호 6자리</label>
+    <input type="text" id="rCodeIn" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="예: 123 456">
+    <button class="btn main" type="submit">연결</button>
+  </form>
+  <div class="rpad" id="rPad">
+    <button class="rbtn nx" id="rNext" type="button">다음 쪽<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+    <button class="rbtn" id="rPrev" type="button"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>앞쪽</button>
+    <div class="rrow">
+      <button class="rbtn" id="rLive" type="button">읽던 곳으로</button>
+      <button class="rbtn" id="rMic" type="button">듣기 멈춤</button>
+    </div>
+  </div>
+</main>
+<noscript><p style="padding:24px">이 앱은 자바스크립트가 켜져 있어야 열립니다.</p></noscript>
+
+<script>
+/* 이 쪽은 세 가지 일을 합니다.
+   1. 키를 구글 시트에 물어보고, 맞으면 앱을 받아 이 기기에 넣어 둔 뒤 엽니다. 다음부터는 넣어 둔 앱을 바로 엽니다.
+   2. 휴대폰이 리모컨으로 열면(주소에 ?remote가 있으면) 키 없이 리모컨 화면을 보여 줍니다.
+   3. 키가 없는 분도 이 기기에 있던 자기 원고는 파일로 꺼낼 수 있게 합니다.
+   원고는 어디로도 보내지 않습니다. 구글로 가는 것은 키, 기기 번호(이 기기에서 만든 무작위 번호), 기기 종류뿐입니다. */
+(() => {
+const SERVER = 'https://script.google.com/macros/s/AKfycbxExYPkFNexs5PaebDqb6NRmA0-rxb8aaERvvLm9mnqgEMJq6M1E9ZV3RRIkVhHu5QE/exec';            // 구글 시트에서 만든 웹 앱 주소
+const REC = 'sermon-key-v1';                // 이 기기의 키: {key, dev(기기 번호), kind(기기 종류), name, url, end(쓸 수 있는 마지막 날), told(그날을 알려 드린 날), stop(멈춘 까닭), late(설교 중에 멈춘 때)}
+const $ = id => document.getElementById(id);
+const UA = navigator.userAgent;
+const ls = {
+  get(k){ try { return localStorage.getItem(k); } catch (_) { return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch (_) {} }
+};
+const parse = s => { try { return JSON.parse(s || 'null'); } catch (_) { return null; } };
+const rec = Object.assign({key: '', dev: '', kind: '', name: '', url: '', end: '', stop: '', late: 0}, parse(ls.get(REC)));
+const keep = more => ls.set(REC, JSON.stringify(Object.assign(rec, more)));
+
+/* ----- 받은 앱을 넣어 두는 곳(이 기기의 IndexedDB) ----- */
+function openDb(name){
+  return new Promise((ok, no) => {
+    const r = indexedDB.open(name, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  });
+}
+function dbDo(db, mode, work){
+  return new Promise((ok, no) => {
+    const tx = db.transaction('kv', mode), rq = work(tx.objectStore('kv'));
+    tx.oncomplete = () => ok(rq.result);
+    tx.onerror = tx.onabort = () => no(tx.error);
+  });
+}
+const appGet = async () => dbDo(await openDb('sermon-app'), 'readonly', s => s.get('app'));
+const appPut = async app => dbDo(await openDb('sermon-app'), 'readwrite', s => s.put(app, 'app'));
+const appDrop = async () => dbDo(await openDb('sermon-app'), 'readwrite', s => s.delete('app'));
+// 이 쪽을 앱으로 바꿉니다. 주소가 그대로라서 이 기기의 원고도 그대로 보입니다.
+function show(html){ document.open(); document.write(html); document.close(); }
+
+/* ----- 키 확인 ----- */
+// 안드로이드 태블릿의 브라우저는 스스로를 'Linux' PC라고 하는 일이 많아, 손가락으로 쓰는 Linux는 태블릿으로 봅니다.
+const touch = navigator.maxTouchPoints > 1;
+const kind = /iPhone|iPod/.test(UA) ? 'iphone' : /iPad/.test(UA) || (navigator.platform === 'MacIntel' && touch) ? 'ipad'
+  : /Android/.test(UA) ? (/Mobile/.test(UA) ? 'phone' : 'tablet') : /Linux/.test(UA) && touch ? 'tablet' : /Windows/.test(UA) ? 'pc' : /Macintosh/.test(UA) ? 'mac' : '';
+async function ask(key){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
+  try {
+    const r = await fetch(SERVER, {method: 'POST', body: JSON.stringify({key, dev: rec.dev, kind}), signal: c.signal, credentials: 'omit'});
+    return await r.json();
+  } catch (_) { return {ok: false, why: 'net'}; }
+  finally { clearTimeout(t); }
+}
+const WHY = {
+  key: () => '맞지 않는 키입니다. 받으신 숫자 12자리를 다시 확인해 주세요.',
+  stopped: () => '지금은 멈춰 둔 키입니다. 키를 주신 분께 문의해 주세요.',
+  ended: (r, again) => r.end.slice(5).split('-').map(Number).join('월 ') + '일까지 쓰실 수 있는 키였습니다. 계속 쓰시려면 키를 주신 분께 말씀해 주세요.' + (again ? ' 기간이 늘어나면 이 화면을 다시 열기만 하시면 됩니다.' : ''),
+  devices: r => '이 키로 쓸 수 있는 기기 ' + r.max + '대가 모두 차 있습니다. 안 쓰는 기기에서 앱의 설정 → ‘이 기기에서 키 빼기’를 누르거나, 키를 주신 분께 말씀해 주세요.',
+  net: () => navigator.onLine === false ? '인터넷에 연결한 뒤 다시 눌러 주세요.' : '키를 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.',
+  server: () => '키를 확인하는 곳에 문제가 생겼습니다. 잠시 뒤 다시 눌러 주세요. 계속 이러면 키를 주신 분께 알려 주세요.'
+};
+let busy = false;
+function say(msg, bad){ $('keyMsg').textContent = msg; $('keyMsg').className = bad ? 'note' : 'hint'; }
+async function enter(key, again){             // again: 전에 넣어 둔 키를 저절로 다시 확인하는 것
+  if (busy) return;
+  busy = true; $('keyGo').disabled = true; $('keyGo').textContent = '확인하는 중…';
+  say('키를 확인하고 앱을 받습니다. 처음에는 조금 걸립니다.');
+  // 기기 번호는 묻기 전에 적어 둡니다. 답을 못 받고 다시 눌러도 같은 번호라서 기기 자리를 두 번 쓰지 않습니다.
+  if (!rec.dev) keep({dev: [...crypto.getRandomValues(new Uint8Array(16))].map(n => n.toString(16).padStart(2, '0')).join('')});
+  const r = await ask(key);
+  if (r.ok && r.app){
+    try { await appPut({html: r.app, ver: r.ver}); } catch (_) {}      // 넣어 두지 못하면 다음에 열 때 다시 받습니다
+    keep({key, kind, name: r.name, url: SERVER, end: r.end || '', told: '', stop: '', late: 0});
+    show(r.app);
+    return;
+  }
+  busy = false; $('keyGo').disabled = false; $('keyGo').textContent = '시작하기';
+  if (again && ['key', 'stopped', 'ended'].includes(r.why)){       // 쓰던 키를 못 쓰게 되었습니다. 넣어 둔 앱을 지웁니다(원고는 그대로 둡니다)
+    keep({stop: r.why, end: r.end || ''}); gone();
+    appDrop().catch(() => {});
+  }
+  if (again && r.why === 'key') say('');
+  else say((WHY[r.why] || WHY.server)(r, again), true);
+}
+const gone = () => $('lead').replaceChildren(rec.stop === 'ended' || over() ? '이 키로 쓸 수 있는 기간이 끝났습니다.' : '이 기기에서 쓰던 키를 더 쓸 수 없게 되었습니다.', document.createElement('br'), '새 키를 받으셨다면 넣어 주세요.');
+// 기간이 끝난 키인지 이 기기의 날짜(한국 시각, 새벽 세 시까지는 전날)로 봅니다. 정확한 답은 구글 시트가 합니다.
+const over = () => !!rec.end && new Date(Date.now() + 6 * 3600e3).toISOString().slice(0, 10) > rec.end;
+
+/* ----- 키 넣는 칸: 숫자만 받아 네 자리마다 줄표를 넣습니다. 받은 글을 통째로 붙여 넣어도 키만 골라냅니다 ----- */
+const digits = s => { const t = s.normalize('NFKC'), m = /(?:^|\D)(\d{4}[ -]?\d{4}[ -]?\d{4})(?!\d)/.exec(t); return [(m ? m[1] : t).replace(/\D/g, '').slice(0, 12), !!m]; };
+$('keyIn').addEventListener('input', () => {
+  const el = $('keyIn'), caret = el.selectionStart === null ? el.value.length : el.selectionStart;
+  const [d, whole] = digits(el.value);
+  let left = whole ? 12 : el.value.slice(0, caret).replace(/\D/g, '').length, at = 0;
+  el.value = d.replace(/(\d{4})(?=\d)/g, '$1-');
+  while (at < el.value.length && left > 0) if (el.value[at++] !== '-') left--;
+  el.setSelectionRange(at, at);
+  if (!busy) say('');
+});
+$('keyForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const [d] = digits($('keyIn').value);
+  if (d.length === 12) enter(d);
+  else say(d.length === 6 ? '키는 숫자 12자리입니다. 태블릿에 뜬 6자리는 리모컨 번호이니, 아래 ‘휴대폰을 리모컨으로 쓰기’를 눌러 넣어 주세요.'
+    : '키는 숫자 12자리입니다.' + (d.length ? ' 지금 ' + d.length + '자리를 넣으셨습니다.' : ''), true);
+});
+
+/* ----- 이 기기에 있는 원고를 글 파일로 꺼내기 ----- */
+const locked = ls.get('sermon-lock-v1') === '1';
+function papers(get){                       // get(이름): 저장해 둔 글을 돌려줍니다
+  const lib = parse(get('sermon-lib-v1')), out = [];
+  if (lib && Array.isArray(lib.items)) for (const it of lib.items) out.push(parse(get('sermon-doc-' + it.id)));
+  else out.push(parse(get('sermon-prompter-v1')));                     // 원고 목록이 생기기 전의 판에서 쓰던 원고
+  return out.filter(d => d && typeof d.text === 'string' && d.text.trim());
+}
+// 앱의 잠금 비밀번호로 잠근 원고: 앱과 같은 방법(PBKDF2-SHA256, AES-256-GCM)으로 이 기기 안에서 풉니다. 비밀번호가 틀리면 null
+async function unlocked(pass){
+  const db = await openDb('sermon-vault'), names = await dbDo(db, 'readonly', s => s.getAllKeys()), boxes = await dbDo(db, 'readonly', s => s.getAll());
+  const all = new Map(names.map((n, i) => [n, boxes[i]])), meta = all.get('#meta'), bytes = s => new TextEncoder().encode(s);
+  const base = await crypto.subtle.importKey('raw', bytes(pass.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: meta.salt, iterations: meta.it}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  const plain = async (n, box) => new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: box.iv, additionalData: bytes(n)}, key, box.ct));
+  try { await plain('#meta', meta.chk); } catch (_) { return null; }
+  const text = new Map();
+  for (const [n, box] of all) if (n !== '#meta') try { text.set(n, await plain(n, box)); } catch (_) {}
+  return papers(n => text.get(n));
+}
+function mineUI(){
+  const n = locked ? 0 : papers(ls.get).length;
+  if (!n && !locked) return;
+  $('mineTxt').textContent = (locked ? '이 기기에 비밀번호로 잠가 둔 원고가 그대로 있습니다.' : '이 기기에 있는 원고 ' + n + '편은 그대로 있습니다.') + ' 키를 넣으면 이어서 쓰실 수 있습니다.';
+  $('mineLock').hidden = !locked;
+  $('mine').hidden = false;
+}
+$('mineOut').addEventListener('click', async () => {
+  const b = $('mineOut'), tell = m => { $('mineMsg').textContent = m; };
+  if (locked && !$('passIn').value){ tell('앱의 잠금 비밀번호를 넣고 눌러 주세요.'); $('passIn').focus(); return; }
+  b.disabled = true; tell('');
+  try {
+    const docs = locked ? await unlocked($('passIn').value) : papers(ls.get);
+    if (!docs) tell('잠금 비밀번호가 맞지 않습니다.');
+    else if (!docs.length) tell('꺼낼 원고가 없습니다.');
+    else if (await handOver(docs)) tell('원고 ' + docs.length + '편을 파일로 꺼냈습니다.');
+  } catch (_) { tell('원고를 꺼내지 못했습니다. 다시 눌러 주세요.'); }
+  b.disabled = false;
+});
+$('passIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('mineOut').click(); });
+async function handOver(docs){
+  const day = at => { const d = new Date(at); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const text = docs.map((d, i) => (i + 1) + '. ' + (String(d.title || '').trim() || '제목 없는 원고') + (d.at ? ' (' + day(d.at) + ')' : '') + '\n' + '='.repeat(40) + '\n\n' + d.text.trim()).join('\n\n\n');
+  const name = '설교원고-' + day(Date.now()) + '.txt', blob = new Blob(['\ufeff' + text.replace(/\r?\n/g, '\r\n') + '\r\n'], {type: 'text/plain'});
+  // 손가락으로 쓰는 기기는 공유 창(파일에 저장·카카오톡·메일)을, 그 밖에는 내려받기를 씁니다.
+  const file = new File([blob], name, {type: 'text/plain'});
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({files: [file]})){
+    try { await navigator.share({files: [file]}); return true; } catch (e){ if (e && e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return true;
+}
+
+/* ----- 카카오톡 같은 앱 안의 창에서 열렸을 때: 말소리를 못 알아듣거나 원고가 따로 저장될 수 있어, 키를 넣기 전에 제 브라우저로 넘겨 드립니다 ----- */
+const DROID = /Android/i.test(UA), IOS = kind === 'iphone' || kind === 'ipad', TALK = /KAKAOTALK/i.test(UA);
+const INAPP = TALK || /NAVER\(|Line\/|Instagram|FBAN|FBAV|FB_IAB|DaumApps|BAND\/|everytimeApp|; wv\)/i.test(UA);
+const HERE = location.origin + location.pathname;
+// 안드로이드는 Chrome을 바로 부르고, 1.5초 뒤에도 화면이 그대로면 카카오톡에 바깥 브라우저로 열어 달라고 합니다. 아이폰은 카카오톡에만 이 방법이 있습니다.
+function goOut(){
+  const byTalk = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(HERE); };
+  if (!DROID){ byTalk(); return; }
+  location.href = 'intent://' + HERE.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+  if (TALK) setTimeout(() => { if (document.visibilityState === 'visible') byTalk(); }, 1500);
+}
+function inappUI(){
+  const to = IOS ? 'Safari' : 'Chrome', can = DROID || TALK, lead = [...$('lead').childNodes];
+  $('lead').textContent = (TALK ? '카카오톡' : '다른 앱') + ' 안에서 열렸습니다. 여기서는 말소리를 못 알아듣거나 원고가 따로 저장될 수 있습니다.';
+  $('goOut').textContent = to + (IOS ? '로 열기' : '으로 열기');
+  $('goOut').hidden = !can;
+  $('goHow').textContent = (can ? '눌러도 그대로면 ' : '') + (IOS ? '화면의 공유 단추를 누르고 Safari를 골라 주세요.' : '화면의 ⋮ 단추를 누르고 ‘다른 브라우저로 열기’를 골라 주세요.');
+  $('keyForm').hidden = true; $('inapp').hidden = false;
+  $('stay').addEventListener('click', () => { $('inapp').hidden = true; $('keyForm').hidden = false; $('lead').replaceChildren(...lead); $('keyIn').focus(); });
+}
+$('goOut').addEventListener('click', goOut);
+$('goChrome').addEventListener('click', goOut);
+const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (_) { return false; } };
+$('urlCopy').addEventListener('click', async () => {
+  $('urlCopy').textContent = await copy(HERE) ? '주소를 복사했습니다' : HERE;
+});
+$('kakao').addEventListener('click', async () => {
+  const ok = await copy('8282911a');
+  $('kakaoMsg').textContent = '카카오톡 ID는 8282911a입니다.' + (ok ? ' 복사해 두었으니' : '') + ' 카카오톡의 ‘친구 추가 → ID로 추가’에 넣어 주세요.';
+});
+
+function gate(){
+  $('gate').hidden = false;
+  mineUI();
+  if (INAPP && !rec.key) inappUI();
+  else if (DROID && /SamsungBrowser/i.test(UA)) $('samsung').hidden = false;
+  if (rec.stop || over()) gone();
+  // 전에 넣은 키가 있으면(멈췄던 키를 다시 켜 주신 경우 등) 저절로 한 번 확인합니다.
+  if (rec.key && navigator.onLine !== false) enter(rec.key, true);
+  else if (rec.key){
+    say('인터넷에 연결되면 키를 확인하고 앱을 다시 받습니다.');
+    window.addEventListener('online', () => enter(rec.key, true), {once: true});
+  } else if (matchMedia('(pointer: fine)').matches) $('keyIn').focus();
+}
+
+/* ----- 휴대폰 리모컨: 오가는 것은 '다음 쪽' 같은 명령과 쪽 번호뿐입니다. 태블릿 쪽 코드는 앱의 14-4에 있습니다 ----- */
+const PEER = ['peerjs-1.5.4.min.js', 'peerjs@1.5.4/dist/peerjs.min.js', 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR'];
+function addScript(src){
+  return new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = src; s.integrity = PEER[2]; s.crossOrigin = 'anonymous';
+    s.onload = ok; s.onerror = () => { s.remove(); no(new Error('load')); };
+    document.head.appendChild(s);
+  });
+}
+function remote(param){
+  $('remote').hidden = false;
+  document.title = '원고넘김 리모컨';
+  const R = {peer: null, conn: null, code: '', timer: 0, on: false}, pads = ['rNext', 'rPrev', 'rLive', 'rMic'];
+  const status = (s, ok) => { $('rSt').textContent = s; $('rSt').className = 'rcst' + (ok ? ' ok' : ''); };
+  const pad = on => { R.on = on; for (const id of pads) $(id).disabled = !on; };
+  const retry = ms => { clearTimeout(R.timer); R.timer = setTimeout(connect, ms); };
+  const wake = () => { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (_) {} };
+  function showState(d){
+    if (!d.reading){
+      $('rPage').textContent = '대기 중';
+      $('rMode').textContent = '태블릿에서 설교 시작을 누르면 쪽 번호가 보입니다.';
+    } else {
+      $('rPage').textContent = d.page + ' / ' + d.total + '쪽';
+      $('rMode').textContent = d.browse ? '둘러보는 중 · 읽던 곳은 ' + d.live + '쪽' : d.mark ? '따라가는 중 · 원래 읽던 곳은 ' + d.mark + '쪽' : '따라가는 중';
+    }
+    for (const id of pads) $(id).disabled = !R.on || !d.reading;
+    $('rMic').textContent = d.mic ? '듣기 멈춤' : '듣기 시작';
+    $('rMic').classList.toggle('on', !d.mic);
+  }
+  async function connect(){
+    clearTimeout(R.timer);
+    if (!R.code) return;
+    status('태블릿에 연결하는 중…');
+    try { if (!window.Peer) await addScript('./lib/' + PEER[0]).catch(() => addScript('https://cdn.jsdelivr.net/npm/' + PEER[1])); }
+    catch (_){ status('연결 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요. 다시 시도하는 중…'); retry(5000); return; }
+    if (!R.peer || R.peer.destroyed){
+      const p = new window.Peer(); R.peer = p;
+      p.on('error', e => {
+        if (R.peer !== p) return;
+        pad(false);
+        if (e.type === 'peer-unavailable'){ status('태블릿을 찾지 못했습니다. 태블릿에서 앱이 열려 있는지, 번호가 맞는지 확인해 주세요. 다시 찾는 중…'); retry(4000); }
+        else { status('인터넷 연결이 끊겼습니다. 다시 연결하는 중…'); try { p.destroy(); } catch (_) {} retry(4000); }
+      });
+      p.on('disconnected', () => { if (R.peer === p && !p.destroyed) try { p.reconnect(); } catch (_) {} });
+      if (!p.open){ p.on('open', connect); return; }
+    }
+    if (!R.peer.open) return;
+    if (R.conn) try { R.conn.close(); } catch (_) {}
+    const c = R.peer.connect('sermon-prompter-rc-' + R.code, {reliable: true}); R.conn = c;
+    c.on('open', () => { if (R.conn !== c) return; pad(true); status('연결되었습니다 (번호 ' + R.code.replace(/(...)/, '$1 ') + ')', true); ls.set('sermon-rc-last', R.code); });
+    c.on('data', d => { if (R.conn === c && d && d.t === 'state') showState(d); });
+    c.on('close', () => { if (R.conn !== c) return; pad(false); status('연결이 끊겼습니다. 다시 연결하는 중…'); retry(2000); });
+  }
+  const send = c => { if (R.conn && R.conn.open) R.conn.send({t: 'cmd', c}); };
+  $('rNext').addEventListener('click', () => send('next'));
+  $('rPrev').addEventListener('click', () => send('prev'));
+  $('rLive').addEventListener('click', () => send('live'));
+  $('rMic').addEventListener('click', () => send('mic'));
+  function join(code){
+    R.code = code; $('rJoin').hidden = true; $('rPad').hidden = false;
+    try { history.replaceState(null, '', location.pathname + '?remote=' + code); } catch (_) {}
+    connect();
+  }
+  $('rJoin').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('rCodeIn').value.replace(/\D/g, '');
+    if (v.length === 6) join(v); else status('번호 6자리를 넣어 주세요.');
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    wake();
+    if (R.code && !(R.conn && R.conn.open)) connect();
+  });
+  pad(false); wake();
+  let code = param.replace(/\D/g, '');
+  if (code.length !== 6) code = ls.get('sermon-rc-last') || '';
+  if (code.length === 6) join(code);
+  else { $('rJoin').hidden = false; $('rPad').hidden = true; status('태블릿 화면에 뜬 번호를 넣어 주세요.'); $('rCodeIn').focus(); }
+}
+
+/* ----- 시작 ----- */
+(async () => {
+  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});   // 인터넷이 없어도 이 쪽이 열리게 합니다
+  const q = new URLSearchParams(location.search);
+  if (q.has('remote')){ remote(q.get('remote')); return; }
+  // 설교 중에 멈춘 키: 그 설교는 끝까지 하시도록 세 시간 동안은 그대로 열고, 그 뒤로는 열기 전에 먼저 확인합니다.
+  const wait = rec.late && Date.now() - rec.late > 3 * 3600e3;
+  // 기간이 끝난 키: 그사이 늘려 주셨을 수 있으니 열기 전에 먼저 확인합니다.
+  const app = rec.key && !rec.stop && !wait && !over() ? await appGet().catch(() => null) : null;
+  if (!app){ gate(); return; }
+  if (rec.url !== SERVER) keep({url: SERVER});       // 앱이 키를 다시 확인할 때 쓸 주소
+  show(app.html);
+})();
+})();
+</script>
+</body>
+</html>
