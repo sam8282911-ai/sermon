@@ -9,12 +9,13 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="설교 원고를 띄워 두면, 말하는 소리를 듣고 따라가다가 쪽 끝에서 다음 쪽으로 저절로 넘겨 주는 앱입니다. 개발자에게 키를 받은 분만 쓸 수 있습니다.">
+<meta name="apple-mobile-web-app-title" content="원고넘김">
+<meta name="description" content="설교 원고를 띄워 두면, 말하는 소리를 듣고 따라가다가 쪽 끝에서 다음 쪽으로 저절로 넘겨 주는 앱입니다. 키 없이 30일 동안 무료로 써 보실 수 있습니다.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://sam8282911-ai.github.io/sermon/">
 <meta property="og:title" content="설교 원고 자동넘김 프로그램">
-<meta property="og:description" content="원고를 읽으면 말소리를 듣고 따라오다가 다음 쪽으로 저절로 넘겨 줍니다. 키를 받은 분만 쓸 수 있습니다.">
+<meta property="og:description" content="원고를 읽으면 말소리를 듣고 따라오다가 다음 쪽으로 저절로 넘겨 줍니다. 30일 동안 무료로 써 보세요.">
 <meta property="og:image" content="https://sam8282911-ai.github.io/sermon/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
@@ -67,12 +68,12 @@ input::placeholder{color:var(--dim);opacity:.6}
 .alt button{min-height:46px;padding:4px 2px;border:0;background:none;color:var(--mark);font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .card{background:var(--paper);border-radius:28px}
 
-/* ---------- 키 넣는 화면 ---------- */
-#gate{min-height:100%;display:grid;align-content:center;justify-items:center;gap:20px;
+/* ---------- 첫 화면: 시작하기, 설치하기, 키 넣기 ---------- */
+#gate,#ins{min-height:100%;display:grid;align-content:center;justify-items:center;gap:20px;
   padding:calc(28px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
   background:radial-gradient(120% 70% at 50% 0,var(--rail2),transparent 70%),var(--rail)}
-#gate>*{width:min(100%,470px)}
-#gate .card{display:grid;gap:22px;padding:36px 32px 30px;box-shadow:0 34px 70px -34px rgba(0,0,0,.65)}
+#gate>*,#ins>*{width:min(100%,470px)}
+#gate .card,#ins .card{display:grid;gap:22px;padding:36px 32px 30px;box-shadow:0 34px 70px -34px rgba(0,0,0,.65)}
 .top{display:grid;justify-items:center;gap:12px;text-align:center}
 .top .logo{width:98px;height:auto}
 .top h1{font:800 29px/1.25 var(--sans);letter-spacing:-.035em;word-break:keep-all}
@@ -82,8 +83,39 @@ input::placeholder{color:var(--dim);opacity:.6}
 #keyIn::placeholder{font-weight:500}
 #keyMsg:empty{display:none}
 #noKey{text-align:center;font-size:15px}
+.lnk{justify-self:center;min-height:46px;padding:4px 10px;border:0;background:none;color:var(--mark);font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;touch-action:manipulation}
+.begin{display:grid;gap:14px}
+#tryGo{min-height:72px;font-size:23px;box-shadow:0 16px 28px -18px var(--mark)}
+#tryMsg.hint{text-align:center;text-wrap:balance}
+/* 앱 설치하기: 홈 화면에 생길 그림을 그대로 보여 줍니다 */
+.btn.app{width:100%;justify-content:flex-start;gap:15px;margin-top:6px;padding:12px 18px 12px 13px;border-radius:20px;text-align:left}
+.btn.app img,.shot img{flex:none;width:54px;height:54px;border-radius:14px}
+.btn.app span{flex:1;display:grid;gap:2px}
+.btn.app b{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.btn.app small{font-size:14.5px;font-weight:500;line-height:1.45;color:var(--soft)}
+.btn.app .i{color:var(--mark)}
+.btn.app.done{border-color:transparent;background:var(--markbg);cursor:default}
 .mine{display:grid;gap:10px;padding-top:20px;border-top:1px solid var(--line)}
 .mine .btn{justify-self:start}
+
+/* ---------- 설치하는 법: 기기마다 누를 곳을 그림으로 ---------- */
+.steps{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:step}
+.steps li{counter-increment:step;display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 14px;padding:16px;border-radius:20px;background:var(--sunk)}
+.steps li::before{content:counter(step);grid-row:1 / span 3;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--mark);color:var(--onmark);font-weight:800}
+.steps b{font-size:18px;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
+.steps small{grid-column:2;font-size:14.5px;line-height:1.55;color:var(--soft);word-break:keep-all}
+.shot{grid-column:2;display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 12px;border:1px solid var(--line);border-radius:14px;background:var(--paper);font-size:15px;line-height:1.35;pointer-events:none}
+.shot .i{width:21px;height:21px}
+.shot .url{flex:1;overflow:hidden;padding:6px 14px;border-radius:99px;background:var(--sunk);color:var(--dim);font-size:13px;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.shot .gap{flex:1}
+.shot .hit{flex:none;display:grid;place-items:center;min-width:38px;height:38px;padding:0 9px;border-radius:12px;color:var(--mark);box-shadow:0 0 0 2.5px var(--mark);font-weight:800}
+.shot .sw{flex:none;width:46px;height:28px;padding:3px;border-radius:99px;background:var(--line)}
+.shot .sw::after{content:'';display:block;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.shot.icon{justify-content:center;background:linear-gradient(135deg,#2f7f90,#0a3741);border-color:transparent;color:#fff}
+.shot.icon span{display:grid;justify-items:center;gap:5px;font-size:13px}
+#insNow{min-height:72px;font-size:23px}
+#insHave{text-align:center;font-size:15px}
+#insBack{justify-self:center;min-width:170px}
 
 /* 명판: 앱의 명판과 같은 모양 */
 .dev{display:flex;align-items:center;gap:16px;padding:12px 18px 12px 12px;border-radius:20px;background:#072c35;border:1px solid rgba(231,200,122,.5);color:#fff;line-height:1.4}
@@ -99,8 +131,15 @@ input::placeholder{color:var(--dim);opacity:.6}
 .foot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px}
 .foot a{display:inline-flex;align-items:center;min-height:46px;color:#fff;font-size:16px;font-weight:700;text-underline-offset:5px;text-decoration-color:rgba(255,255,255,.45)}
 @media (max-width:479px){
-  #gate{gap:16px;padding-top:calc(18px + env(safe-area-inset-top,0px))}
-  #gate .card{gap:18px;padding:26px 20px 22px;border-radius:24px}
+  #gate,#ins{gap:16px;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+  #gate .card,#ins .card{gap:18px;padding:26px 20px 22px;border-radius:24px}
+  #tryGo,#insNow{font-size:21px;min-height:68px}
+  .btn.app{gap:12px;padding:11px 14px 11px 11px}
+  .btn.app b{font-size:17px}
+  .btn.app small{font-size:14px}
+  .steps li{gap:4px 12px;padding:14px 13px}
+  @media (max-width:379px){.btn.app .i{display:none}}
+  .steps b{font-size:17px}
   .top .logo{width:78px}
   .top h1{font-size:25px}
   .dev{flex-wrap:wrap;gap:10px 14px;padding:12px}
@@ -108,13 +147,21 @@ input::placeholder{color:var(--dim);opacity:.6}
 }
 /* 세워 쓰는 태블릿: 글씨와 칸을 더 크게 */
 @media (min-width:700px) and (min-height:1000px){
-  #gate>*{width:min(100%,560px)}
-  #gate .card{gap:28px;padding:46px 42px 40px}
+  #gate>*,#ins>*{width:min(100%,560px)}
+  #gate .card,#ins .card{gap:28px;padding:46px 42px 40px}
   .top .logo{width:122px}
   .top h1{font-size:35px}
   .hint{font-size:18px}
   #keyIn{height:88px;font-size:40px}
   .btn.main{min-height:74px;font-size:24px}
+  #tryGo,#insNow{min-height:82px;font-size:27px}
+  .begin{gap:18px}
+  .btn.app{padding:15px 22px 15px 16px}
+  .btn.app img{width:64px;height:64px;border-radius:16px}
+  .btn.app b{font-size:21px}
+  .btn.app small{font-size:16.5px}
+  .steps b{font-size:20px}
+  .steps small{font-size:16px}
 }
 /* 가로로 눕힌 작은 화면: 카드와 명판을 옆으로 나란히 */
 @media (max-height:619px) and (min-width:700px){
@@ -168,6 +215,14 @@ input::placeholder{color:var(--dim);opacity:.6}
     <path d="M52 5q14-4 19 9" fill="none" stroke="var(--mark)" stroke-width="3" stroke-linecap="round"/>
     <path d="M65 12l6 3 2-7" fill="none" stroke="var(--mark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
+  <symbol id="i-dotsv" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="19" r="2.1"/></g></symbol>
+  <symbol id="i-dotsh" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></g></symbol>
+  <symbol id="i-get" viewBox="0 0 24 24"><path d="M12 4v10.5M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M8 9.5H6.5a1.5 1.5 0 0 0-1.5 1.5v8a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16M12 15V3.5M8.5 6.5L12 3l3.5 3.5"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
+  <symbol id="i-tohome" viewBox="0 0 24 24"><path d="M17.5 13v6a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19V5A1.5 1.5 0 0 1 8 3.5h4M17 3.5v6M14 6.5h6"/></symbol>
+  <symbol id="i-pcget" viewBox="0 0 24 24"><path d="M12 4.5H5A1.5 1.5 0 0 0 3.5 6v9A1.5 1.5 0 0 0 5 16.5h14a1.5 1.5 0 0 0 1.5-1.5v-2M9 20h6M16.5 3.5v7M13.5 7.8l3 3 3-3"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.8 5.5L8.3 12l6.5 6.5"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.2 5.5l6.5 6.5-6.5 6.5"/></symbol>
 </svg>
@@ -177,21 +232,28 @@ input::placeholder{color:var(--dim);opacity:.6}
     <div class="top">
       <svg class="logo" viewBox="0 0 76 64" aria-hidden="true"><use href="#i-logo"/></svg>
       <h1>설교 원고 자동넘김</h1>
-      <p class="hint" id="lead">받으신 키를 넣어 주세요.<br>이 기기에서는 한 번만 넣으면 됩니다.</p>
+      <p class="hint" id="lead"></p>
     </div>
     <div class="out" id="inapp" hidden>
       <button class="btn main" id="goOut" type="button"></button>
       <p class="hint" id="goHow"></p>
-      <div class="alt"><button id="urlCopy" type="button">주소 복사</button><button id="stay" type="button">여기에서 키 넣기</button></div>
+      <div class="alt"><button id="urlCopy" type="button">주소 복사</button><button id="stay" type="button">여기에서 계속하기</button></div>
     </div>
-    <form id="keyForm" autocomplete="off" novalidate>
+    <section class="begin" id="begin" aria-label="처음 시작하기" hidden>
+      <button class="btn main" id="tryGo" type="button">30일 무료로 시작하기</button>
+      <p class="hint" id="tryMsg" role="status">키 없이 바로 쓰시고, 30일 뒤에는 키를 받아 이어서 쓰시면 됩니다. 원고는 이 기기 안에만 저장됩니다.</p>
+      <button class="btn app" id="insGo" type="button"><img src="icon-192.png" alt="" width="54" height="54"><span><b id="insWhat">앱 설치하기</b><small id="insHow"></small></span><svg class="i" aria-hidden="true"><use id="insIco" href="#i-get"/></svg></button>
+      <button class="lnk" id="haveKey" type="button">받은 키가 있어요</button>
+    </section>
+    <form id="keyForm" autocomplete="off" novalidate hidden>
       <label class="vh" for="keyIn">키 숫자 12자리</label>
       <input type="text" id="keyIn" inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="0000-0000-0000" aria-describedby="keyMsg">
       <button class="btn main" id="keyGo" type="submit">시작하기</button>
       <p class="hint" id="keyMsg" role="status"></p>
       <p class="hint" id="noKey">키가 없으시면 아래로 문의해 주세요.</p>
-      <div class="note" id="samsung" hidden>삼성 인터넷에서는 말이 끊길 때마다 알림음이 날 수 있습니다. Chrome에서 여시면 훨씬 덜 납니다.<button class="btn" id="goChrome" type="button">Chrome으로 열기</button></div>
+      <button class="lnk" id="keyBack" type="button" hidden></button>
     </form>
+    <div class="note" id="samsung" hidden>삼성 인터넷에서는 말이 끊길 때마다 알림음이 날 수 있습니다. 시작하시기 전에 Chrome에서 여시면 훨씬 덜 납니다.<button class="btn" id="goChrome" type="button">Chrome으로 열기</button></div>
     <section class="mine" id="mine" aria-label="이 기기의 원고" hidden>
       <p class="hint" id="mineTxt"></p>
       <div id="mineLock" hidden>
@@ -211,6 +273,46 @@ input::placeholder{color:var(--dim);opacity:.6}
     <nav aria-label="다른 화면"><a href="./?remote">휴대폰을 리모컨으로 쓰기</a><a href="privacy.html">개인정보 처리방침</a></nav>
     <p id="kakaoMsg" role="status"></p>
     <p class="notranslate" translate="no">이 프로그램의 저작권은 개발자에게 있습니다. <span class="nb">허락 없이 복제·수정·재배포할 수 없습니다.</span> <span class="nb">© 2026.12.24. 황성민.</span></p>
+  </div>
+</main>
+
+<main id="ins" hidden>
+  <div class="card">
+    <div class="top">
+      <svg class="logo" viewBox="0 0 76 64" aria-hidden="true"><use href="#i-logo"/></svg>
+      <h1 id="insH"></h1>
+      <p class="hint" id="insLead"></p>
+    </div>
+    <button class="btn main" id="insNow" type="button" hidden>지금 설치하기</button>
+    <button class="btn main" id="insChrome" type="button" data-on="samsung other">Chrome으로 열어 설치하기</button>
+    <button class="btn main" id="insCopy" type="button" data-on="iosother macsafari">주소 복사</button>
+    <!-- 기기마다 보일 것만 남깁니다(data-on의 이름은 아래 스크립트의 TYPE) -->
+    <ol class="steps" id="insSteps">
+      <li data-on="iphone"><b>화면 아래의 점 세 개를 누르고 ‘공유’를 누르세요</b><small>공유 단추(네모에서 위로 나온 화살표)가 바로 보이면 그것을 누르시면 됩니다.</small><div class="shot" aria-hidden="true"><span class="url">sam8282911-ai.github.io</span><span class="hit"><svg class="i"><use href="#i-dotsh"/></svg></span><svg class="i"><use href="#i-share"/></svg>공유</div></li>
+      <li data-on="iphoneold"><b>화면 아래 가운데의 공유 단추를 누르세요</b><div class="shot" aria-hidden="true"><svg class="i"><use href="#i-left"/></svg><span class="gap"></span><span class="hit"><svg class="i"><use href="#i-share"/></svg></span><span class="gap"></span><svg class="i"><use href="#i-add"/></svg></div></li>
+      <li data-on="ipad ipadold"><b>화면 오른쪽 위의 공유 단추를 누르세요</b><div class="shot" aria-hidden="true"><span class="url">sam8282911-ai.github.io</span><span class="hit"><svg class="i"><use href="#i-share"/></svg></span></div></li>
+      <li data-on="iphone iphoneold ipad ipadold"><b>목록에서 ‘홈 화면에 추가’를 누르세요</b><small>안 보이면 목록을 위로 밀어 보세요. ‘더 보기’나 ‘동작 편집’ 안에 있을 때도 있습니다.</small><div class="shot" aria-hidden="true"><svg class="i"><use href="#i-add"/></svg>홈 화면에 추가</div></li>
+      <li data-on="iphone ipad"><b>‘웹 앱으로 열기’를 꺼 주세요</b><small>켜 두면 목소리를 못 알아듣는 기기가 있습니다. 끄면 지금 쓰시는 Safari에서 열립니다.</small><div class="shot" aria-hidden="true">웹 앱으로 열기<span class="gap"></span><span class="sw"></span></div></li>
+      <li data-on="iphone iphoneold ipad ipadold"><b>오른쪽 위의 ‘추가’를 누르면 끝입니다</b><small>홈 화면에 이 그림이 생깁니다.</small><div class="shot icon" aria-hidden="true"><span><img src="icon-192.png" alt="" width="54" height="54">원고넘김</span></div></li>
+
+      <li data-on="android"><b>화면 오른쪽 위의 점 세 개를 누르세요</b><div class="shot" aria-hidden="true"><span class="url">sam8282911-ai.github.io</span><span class="hit"><svg class="i"><use href="#i-dotsv"/></svg></span></div></li>
+      <li data-on="android"><b>‘홈 화면에 추가’를 누르세요</b><small>‘앱 설치’라고 나오는 기기도 있습니다.</small><div class="shot" aria-hidden="true"><svg class="i"><use href="#i-tohome"/></svg>홈 화면에 추가</div></li>
+      <li data-on="android"><b>‘설치’를 누르면 끝입니다</b><small>홈 화면이나 앱 목록에 이 그림이 생깁니다.</small><div class="shot icon" aria-hidden="true"><span><img src="icon-192.png" alt="" width="54" height="54">원고넘김</span></div></li>
+
+      <li data-on="samsung"><b>삼성 인터넷에 설치하시려면, 화면 아래의 줄 세 개를 누르세요</b></li>
+      <li data-on="samsung"><b>‘현재 페이지 추가’에서 ‘홈 화면’을 고르세요</b><div class="shot" aria-hidden="true"><svg class="i"><use href="#i-tohome"/></svg>홈 화면</div></li>
+      <li data-on="samsung"><b>‘추가’를 누르면 끝입니다</b></li>
+
+      <li data-on="pc"><b>주소창 오른쪽 끝의 설치 단추를 누르세요</b><small>안 보이면 창 오른쪽 위의 점 세 개를 누르고 ‘앱’이나 ‘저장 및 공유’에서 설치를 고르세요.</small><div class="shot" aria-hidden="true"><span class="url">sam8282911-ai.github.io/sermon</span><span class="hit"><svg class="i"><use href="#i-pcget"/></svg></span></div></li>
+      <li data-on="pc"><b>‘설치’를 누르면 끝입니다</b><small>바탕 화면이나 시작 메뉴에 이 그림이 생깁니다.</small><div class="shot icon" aria-hidden="true"><span><img src="icon-192.png" alt="" width="54" height="54">원고넘김</span></div></li>
+
+      <li data-on="iosother"><b>Safari를 열고 주소창에 붙여 넣으세요</b></li>
+      <li data-on="iosother"><b>열린 화면의 그림대로 누르시면 됩니다</b></li>
+      <li data-on="macsafari"><b>Chrome이나 Edge를 열고 주소창에 붙여 넣으세요</b></li>
+      <li data-on="macsafari"><b>열린 화면의 그림대로 누르시면 됩니다</b></li>
+    </ol>
+    <p class="hint" id="insHave" data-on="android samsung pc">이미 설치하셨으면 ‘원고넘김’ 아이콘을 눌러 여세요.</p>
+    <button class="btn" id="insBack" type="button">뒤로</button>
   </div>
 </main>
 
@@ -238,14 +340,15 @@ input::placeholder{color:var(--dim);opacity:.6}
 <noscript><p style="padding:24px">이 앱은 자바스크립트가 켜져 있어야 열립니다.</p></noscript>
 
 <script>
-/* 이 쪽은 세 가지 일을 합니다.
-   1. 키를 구글 시트에 물어보고, 맞으면 앱을 받아 이 기기에 넣어 둔 뒤 엽니다. 다음부터는 넣어 둔 앱을 바로 엽니다.
-   2. 휴대폰이 리모컨으로 열면(주소에 ?remote가 있으면) 키 없이 리모컨 화면을 보여 줍니다.
-   3. 키가 없는 분도 이 기기에 있던 자기 원고는 파일로 꺼낼 수 있게 합니다.
-   원고는 어디로도 보내지 않습니다. 구글로 가는 것은 키, 기기 번호(이 기기에서 만든 무작위 번호), 기기 종류뿐입니다. */
+/* 이 쪽은 네 가지 일을 합니다.
+   1. '30일 무료로 시작하기'를 누르거나 키를 넣으면 구글 시트에 물어보고, 맞으면 앱을 받아 이 기기에 넣어 둔 뒤 엽니다. 다음부터는 넣어 둔 앱을 바로 엽니다.
+   2. 홈 화면에 앱으로 설치하게 돕습니다. 앱의 메뉴에서 '앱으로 설치'나 '키 넣기'를 누르면 주소에 ?install이나 ?key를 붙여 이 쪽으로 옵니다.
+   3. 휴대폰이 리모컨으로 열면(주소에 ?remote가 있으면) 키 없이 리모컨 화면을 보여 줍니다.
+   4. 키가 없는 분도 이 기기에 있던 자기 원고는 파일로 꺼낼 수 있게 합니다.
+   원고는 어디로도 보내지 않습니다. 구글로 가는 것은 키(평가판이면 평가판이라는 표시), 기기 번호(이 기기에서 만든 무작위 번호), 기기 종류뿐입니다. */
 (() => {
 const SERVER = 'https://script.google.com/macros/s/AKfycbxExYPkFNexs5PaebDqb6NRmA0-rxb8aaERvvLm9mnqgEMJq6M1E9ZV3RRIkVhHu5QE/exec';            // 구글 시트에서 만든 웹 앱 주소
-const REC = 'sermon-key-v1';                // 이 기기의 키: {key, dev(기기 번호), kind(기기 종류), name, url, end(쓸 수 있는 마지막 날), told(그날을 알려 드린 날), stop(멈춘 까닭), late(설교 중에 멈춘 때)}
+const REC = 'sermon-key-v1';                // 이 기기의 키: {key, trial(키 없이 쓰는 30일 평가판), dev(기기 번호), kind(기기 종류), name, url, end(쓸 수 있는 마지막 날), told(그날을 알려 드린 날), stop(멈춘 까닭), late(설교 중에 멈춘 때)}
 const $ = id => document.getElementById(id);
 const UA = navigator.userAgent;
 const ls = {
@@ -253,7 +356,7 @@ const ls = {
   set(k, v){ try { localStorage.setItem(k, v); } catch (_) {} }
 };
 const parse = s => { try { return JSON.parse(s || 'null'); } catch (_) { return null; } };
-const rec = Object.assign({key: '', dev: '', kind: '', name: '', url: '', end: '', stop: '', late: 0}, parse(ls.get(REC)));
+const rec = Object.assign({key: '', trial: false, dev: '', kind: '', name: '', url: '', end: '', stop: '', late: 0}, parse(ls.get(REC)));
 const keep = more => ls.set(REC, JSON.stringify(Object.assign(rec, more)));
 
 /* ----- 받은 앱을 넣어 두는 곳(이 기기의 IndexedDB) ----- */
@@ -283,10 +386,10 @@ function show(html){ document.open(); document.write(html); document.close(); }
 const touch = navigator.maxTouchPoints > 1;
 const kind = /iPhone|iPod/.test(UA) ? 'iphone' : /iPad/.test(UA) || (navigator.platform === 'MacIntel' && touch) ? 'ipad'
   : /Android/.test(UA) ? (/Mobile/.test(UA) ? 'phone' : 'tablet') : /Linux/.test(UA) && touch ? 'tablet' : /Windows/.test(UA) ? 'pc' : /Macintosh/.test(UA) ? 'mac' : '';
-async function ask(key){
+async function ask(what){                    // what: {key: 넣은 키} 또는 {trial: true}
   const c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
   try {
-    const r = await fetch(SERVER, {method: 'POST', body: JSON.stringify({key, dev: rec.dev, kind}), signal: c.signal, credentials: 'omit'});
+    const r = await fetch(SERVER, {method: 'POST', body: JSON.stringify({...what, dev: rec.dev, kind}), signal: c.signal, credentials: 'omit'});
     return await r.json();
   } catch (_) { return {ok: false, why: 'net'}; }
   finally { clearTimeout(t); }
@@ -296,33 +399,64 @@ const WHY = {
   stopped: () => '지금은 멈춰 둔 키입니다. 키를 주신 분께 문의해 주세요.',
   ended: (r, again) => r.end.slice(5).split('-').map(Number).join('월 ') + '일까지 쓰실 수 있는 키였습니다. 계속 쓰시려면 키를 주신 분께 말씀해 주세요.' + (again ? ' 기간이 늘어나면 이 화면을 다시 열기만 하시면 됩니다.' : ''),
   devices: r => '이 키로 쓸 수 있는 기기 ' + r.max + '대가 모두 차 있습니다. 안 쓰는 기기에서 앱의 설정 → ‘이 기기에서 키 빼기’를 누르거나, 키를 주신 분께 말씀해 주세요.',
-  net: () => navigator.onLine === false ? '인터넷에 연결한 뒤 다시 눌러 주세요.' : '키를 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.',
-  server: () => '키를 확인하는 곳에 문제가 생겼습니다. 잠시 뒤 다시 눌러 주세요. 계속 이러면 키를 주신 분께 알려 주세요.'
+  closed: () => '지금은 키를 받으신 분만 쓰실 수 있습니다. 키가 있으시면 넣어 주세요.',
+  busy: () => '오늘 새로 시작하신 분이 아주 많아서 잠시 쉬고 있습니다. 내일 다시 눌러 주세요.',
+  net: () => navigator.onLine === false ? '인터넷에 연결한 뒤 다시 눌러 주세요.' : '연결하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.',
+  server: () => '확인하는 곳에 문제가 생겼습니다. 잠시 뒤 다시 눌러 주세요. 계속 이러면 아래 연락처로 알려 주세요.'
 };
 let busy = false;
-function say(msg, bad){ $('keyMsg').textContent = msg; $('keyMsg').className = bad ? 'note' : 'hint'; }
-async function enter(key, again){             // again: 전에 넣어 둔 키를 저절로 다시 확인하는 것
+function say(msg, bad){ const p = $($('begin').hidden ? 'keyMsg' : 'tryMsg'); p.textContent = msg; p.className = bad ? 'note' : 'hint'; }
+// 구글 시트에 물어보고 앱을 받아 엽니다. key가 빈 글이면 키 없이 쓰는 30일 평가판입니다. again: 전에 쓰던 키나 평가판을 저절로 다시 확인하는 것
+async function enter(key, again){
   if (busy) return;
-  busy = true; $('keyGo').disabled = true; $('keyGo').textContent = '확인하는 중…';
-  say('키를 확인하고 앱을 받습니다. 처음에는 조금 걸립니다.');
+  const free = !$('begin').hidden, go = $(free ? 'tryGo' : 'keyGo'), label = go.textContent;
+  busy = true; go.disabled = true; go.textContent = free ? '준비하는 중…' : '확인하는 중…';
+  say(key ? '키를 확인하고 앱을 받습니다. 처음에는 조금 걸립니다.' : free ? '앱을 받고 있습니다. 처음에는 조금 걸립니다.' : '');
   // 기기 번호는 묻기 전에 적어 둡니다. 답을 못 받고 다시 눌러도 같은 번호라서 기기 자리를 두 번 쓰지 않습니다.
   if (!rec.dev) keep({dev: [...crypto.getRandomValues(new Uint8Array(16))].map(n => n.toString(16).padStart(2, '0')).join('')});
-  const r = await ask(key);
+  const r = await ask(key ? {key} : {trial: true});
   if (r.ok && r.app){
     try { await appPut({html: r.app, ver: r.ver}); } catch (_) {}      // 넣어 두지 못하면 다음에 열 때 다시 받습니다
-    keep({key, kind, name: r.name, url: SERVER, end: r.end || '', told: '', stop: '', late: 0});
+    keep({key, trial: !key, kind, name: r.name, url: SERVER, end: r.end || '', told: '', stop: '', late: 0});
     show(r.app);
     return;
   }
-  busy = false; $('keyGo').disabled = false; $('keyGo').textContent = '시작하기';
+  busy = false; go.disabled = false; go.textContent = label;
+  if (!key){
+    if (['stopped', 'ended'].includes(r.why)){                     // 평가판이 끝났습니다. 키를 넣는 화면으로 바꿉니다
+      keep({trial: true, stop: r.why, end: r.end || ''}); view('key'); say('');
+      appDrop().catch(() => {});
+    } else if (free){
+      if (r.why === 'closed') view('key');
+      say((WHY[r.why === 'key' ? 'server' : r.why] || WHY.server)(r), true);
+    }
+    return;
+  }
   if (again && ['key', 'stopped', 'ended'].includes(r.why)){       // 쓰던 키를 못 쓰게 되었습니다. 넣어 둔 앱을 지웁니다(원고는 그대로 둡니다)
-    keep({stop: r.why, end: r.end || ''}); gone();
+    keep({stop: r.why, end: r.end || ''}); view('key');
     appDrop().catch(() => {});
   }
   if (again && r.why === 'key') say('');
   else say((WHY[r.why] || WHY.server)(r, again), true);
 }
-const gone = () => $('lead').replaceChildren(rec.stop === 'ended' || over() ? '이 키로 쓸 수 있는 기간이 끝났습니다.' : '이 기기에서 쓰던 키를 더 쓸 수 없게 되었습니다.', document.createElement('br'), '새 키를 받으셨다면 넣어 주세요.');
+/* ----- 카드에 보일 것: begin(처음 오신 분), key(키 넣기), inapp(카카오톡 같은 앱 안) ----- */
+const lead = (...line) => $('lead').replaceChildren(...line.flatMap((t, i) => i ? [document.createElement('br'), t] : [t]));
+function view(v){
+  for (const id of ['begin', 'inapp']) $(id).hidden = v !== id;
+  $('keyForm').hidden = v !== 'key';
+  const done = rec.stop === 'ended' || over();
+  if (v === 'begin') lead('원고를 읽으시면 말소리를 듣고 따라가다가 다음 쪽으로 저절로 넘겨 드립니다.');
+  else if (v === 'inapp') lead((TALK ? '카카오톡' : '다른 앱') + ' 안에서 열렸습니다. 여기서는 말소리를 못 알아듣거나 원고가 따로 저장될 수 있습니다.');
+  else if (!rec.stop && !done) lead('받으신 키를 넣어 주세요.', '이 기기에서는 한 번만 넣으면 됩니다.');
+  else if (rec.trial) lead(done ? '평가 기간이 끝났습니다.' : '이 기기에서는 평가판을 더 쓸 수 없습니다.', '계속 쓰시려면 키를 받아 넣어 주세요.');
+  else lead(done ? '이 키로 쓸 수 있는 기간이 끝났습니다.' : '이 기기에서 쓰던 키를 더 쓸 수 없게 되었습니다.', '새 키를 받으셨다면 넣어 주세요.');
+}
+$('tryGo').addEventListener('click', () => enter(''));
+$('haveKey').addEventListener('click', () => {
+  view('key'); say('');
+  $('keyBack').textContent = '키 없이 30일 써 보기'; $('keyBack').hidden = false; $('keyBack').onclick = () => { view('begin'); };
+  $('keyIn').focus();
+});
 // 기간이 끝난 키인지 이 기기의 날짜(한국 시각, 새벽 세 시까지는 전날)로 봅니다. 정확한 답은 구글 시트가 합니다.
 const over = () => !!rec.end && new Date(Date.now() + 6 * 3600e3).toISOString().slice(0, 10) > rec.end;
 
@@ -368,7 +502,7 @@ async function unlocked(pass){
 function mineUI(){
   const n = locked ? 0 : papers(ls.get).length;
   if (!n && !locked) return;
-  $('mineTxt').textContent = (locked ? '이 기기에 비밀번호로 잠가 둔 원고가 그대로 있습니다.' : '이 기기에 있는 원고 ' + n + '편은 그대로 있습니다.') + ' 키를 넣으면 이어서 쓰실 수 있습니다.';
+  $('mineTxt').textContent = (locked ? '이 기기에 비밀번호로 잠가 둔 원고가 그대로 있습니다.' : '이 기기에 있는 원고 ' + n + '편은 그대로 있습니다.') + (rec.key || rec.trial ? ' 키를 넣으면' : ' 시작하시면') + ' 이어서 쓰실 수 있습니다.';
   $('mineLock').hidden = !locked;
   $('mine').hidden = false;
 }
@@ -400,28 +534,27 @@ async function handOver(docs){
   return true;
 }
 
-/* ----- 카카오톡 같은 앱 안의 창에서 열렸을 때: 말소리를 못 알아듣거나 원고가 따로 저장될 수 있어, 키를 넣기 전에 제 브라우저로 넘겨 드립니다 ----- */
-const DROID = /Android/i.test(UA), IOS = kind === 'iphone' || kind === 'ipad', TALK = /KAKAOTALK/i.test(UA);
+/* ----- 카카오톡 같은 앱 안의 창에서 열렸을 때: 말소리를 못 알아듣거나 원고가 따로 저장될 수 있어, 시작하기 전에 제 브라우저로 넘겨 드립니다 ----- */
+const DROID = /Android/i.test(UA) || kind === 'tablet', IOS = kind === 'iphone' || kind === 'ipad', TALK = /KAKAOTALK/i.test(UA);
 const INAPP = TALK || /NAVER\(|Line\/|Instagram|FBAN|FBAV|FB_IAB|DaumApps|BAND\/|everytimeApp|; wv\)/i.test(UA);
 const HERE = location.origin + location.pathname;
 // 안드로이드는 Chrome을 바로 부르고, 1.5초 뒤에도 화면이 그대로면 카카오톡에 바깥 브라우저로 열어 달라고 합니다. 아이폰은 카카오톡에만 이 방법이 있습니다.
-function goOut(){
-  const byTalk = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(HERE); };
+function goOut(more = ''){                   // more: '?install'이면 거기서 설치 화면이 바로 열립니다
+  const byTalk = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(HERE + more); };
   if (!DROID){ byTalk(); return; }
-  location.href = 'intent://' + HERE.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+  location.href = 'intent://' + HERE.replace(/^https?:\/\//, '') + more + '#Intent;scheme=https;package=com.android.chrome;end';
   if (TALK) setTimeout(() => { if (document.visibilityState === 'visible') byTalk(); }, 1500);
 }
 function inappUI(){
-  const to = IOS ? 'Safari' : 'Chrome', can = DROID || TALK, lead = [...$('lead').childNodes];
-  $('lead').textContent = (TALK ? '카카오톡' : '다른 앱') + ' 안에서 열렸습니다. 여기서는 말소리를 못 알아듣거나 원고가 따로 저장될 수 있습니다.';
+  const to = IOS ? 'Safari' : 'Chrome', can = DROID || TALK;
+  view('inapp');
   $('goOut').textContent = to + (IOS ? '로 열기' : '으로 열기');
   $('goOut').hidden = !can;
-  $('goHow').textContent = (can ? '눌러도 그대로면 ' : '') + (IOS ? '화면의 공유 단추를 누르고 Safari를 골라 주세요.' : '화면의 ⋮ 단추를 누르고 ‘다른 브라우저로 열기’를 골라 주세요.');
-  $('keyForm').hidden = true; $('inapp').hidden = false;
-  $('stay').addEventListener('click', () => { $('inapp').hidden = true; $('keyForm').hidden = false; $('lead').replaceChildren(...lead); $('keyIn').focus(); });
+  $('goHow').textContent = (can ? '눌러도 그대로면 ' : '') + (IOS ? '화면의 공유 단추를 누르고 Safari를 골라 주세요.' : '화면의 점 세 개를 누르고 ‘다른 브라우저로 열기’를 골라 주세요.');
+  $('stay').addEventListener('click', () => view('begin'));
 }
-$('goOut').addEventListener('click', goOut);
-$('goChrome').addEventListener('click', goOut);
+$('goOut').addEventListener('click', () => goOut());
+$('goChrome').addEventListener('click', () => goOut());
 const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (_) { return false; } };
 $('urlCopy').addEventListener('click', async () => {
   $('urlCopy').textContent = await copy(HERE) ? '주소를 복사했습니다' : HERE;
@@ -431,18 +564,91 @@ $('kakao').addEventListener('click', async () => {
   $('kakaoMsg').textContent = '카카오톡 ID는 8282911a입니다.' + (ok ? ' 복사해 두었으니' : '') + ' 카카오톡의 ‘친구 추가 → ID로 추가’에 넣어 주세요.';
 });
 
-function gate(){
+/* ----- 앱으로 설치하기 -----
+   안드로이드와 PC의 Chrome·Edge는 브라우저가 건네준 설치 창(beforeinstallprompt)을 그대로 띄웁니다. 단추 한 번이면 됩니다.
+   브라우저는 이 쪽을 잠깐 쓰신 뒤에야 설치 창을 건네줄 때가 있습니다. 그 전에 누르시면 메뉴에서 설치하는 법을 그림으로 보여 드리고, 건네받으면 '지금 설치하기'가 나옵니다.
+   아이폰·아이패드는 Apple이 웹에서 바로 설치하는 것을 막아 두어 그림으로만 안내합니다. */
+const APPED = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;      // 이미 설치한 앱으로 열었음
+const TYPE = IOS ? (!/Version\/\d+.*Safari\//.test(UA) || INAPP || /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|YaBrowser|Whale/.test(UA) ? 'iosother' : kind + (Number(/Version\/(\d+)/.exec(UA)[1]) < 26 ? 'old' : ''))      // Safari 26부터 단추 자리가 바뀌고 '웹 앱으로 열기'가 생겼습니다
+  : DROID ? (/SamsungBrowser/i.test(UA) ? 'samsung' : /Chrome\//.test(UA) && !/OPR\/|EdgA\/|Whale\/|; wv\)/.test(UA) ? 'android' : 'other')
+  : /Chrome\//.test(UA) ? 'pc' : 'macsafari';
+let insHome = null, insFull = false, insUsed = false, insWait = 0;       // insHome: 설치 화면을 닫으면 할 일, insFull: 설치를 마쳤음, insUsed: 쓰던 앱에서 왔음, insWait: 설치 창을 기다리는 시계
+// 아이폰·아이패드의 홈 화면 앱은 말소리를 못 알아듣는 기기가 있습니다. 앱이라는 표시를 빼 두면 홈 화면의 아이콘이 Safari로 열립니다.
+if (IOS) for (const s of ['link[rel="manifest"]', 'meta[name="apple-mobile-web-app-capable"]']) { const e = document.querySelector(s); if (e) e.remove(); }
+function insUI(){
+  const now = !!window.sermonInstall, sam = TYPE === 'samsung';
+  $('insGo').hidden = APPED;
+  if (insFull) return;
+  $('insWhat').textContent = ({tablet: '이 태블릿에', phone: '이 휴대폰에', ipad: '이 아이패드에', iphone: '이 아이폰에', pc: '이 PC에', mac: '이 Mac에'}[kind] || '이 기기에') + ' 앱 설치하기';
+  $('insHow').textContent = IOS ? '홈 화면에 아이콘 만드는 법을 그림으로 보여 드립니다' : (kind === 'pc' || kind === 'mac' ? '바탕 화면에' : '홈 화면에') + ' 아이콘이 생겨 앱처럼 열립니다';
+  $('insNow').hidden = !now; $('insNow').textContent = sam ? '삼성 인터넷으로 설치하기' : '지금 설치하기'; $('insNow').classList.toggle('main', !sam);
+  $('insSteps').hidden = now || ![...$('insSteps').children].some(e => !e.hidden);
+  $('insLead').textContent = TYPE === 'iosother' ? '아이폰·아이패드에서는 Safari에서 설치해야 목소리를 알아듣습니다.' : IOS ? '아이폰·아이패드는 단추 하나로 설치할 수 없게 되어 있습니다. 아래 그림대로 눌러 주세요.'
+    : sam ? '삼성 인터넷으로 설치하시면 말이 끊길 때마다 알림음이 날 수 있어, Chrome에서 설치하시는 편이 좋습니다.' : TYPE === 'other' ? '이 브라우저에서는 목소리를 못 알아들을 수 있습니다. Chrome에서 설치해 주세요.'
+    : TYPE === 'macsafari' ? 'PC와 Mac에서는 Chrome이나 Edge에서 설치하실 수 있습니다.' : now ? '아래 단추를 누르면 설치 창이 뜹니다.'
+    : insWait ? '조금 기다리시면 여기에 ‘지금 설치하기’ 단추가 나오기도 합니다. 바로 하시려면 아래 순서대로 누르세요.' : '아래 순서대로 누르시면 됩니다.';
+  if (insUsed && /samsung|other|macsafari/.test(TYPE)) $('insLead').append(' 지금 쓰시는 원고는 설정의 ‘백업 파일 저장’으로 저장해 두었다가 거기서 불러오시면 됩니다.');      // 브라우저마다 원고를 따로 담아 둡니다
+}
+function insDone(){                          // 설치를 마쳤거나, 설치 창에서 '설치'를 누르셨을 때
+  insFull = true;
+  const where = kind === 'pc' || kind === 'mac' ? '바탕 화면이나 시작 메뉴' : '홈 화면이나 앱 목록';
+  $('insGo').classList.add('done'); $('insIco').setAttribute('href', '#i-ok');
+  $('insWhat').textContent = '설치했습니다'; $('insHow').textContent = where + '의 ‘원고넘김’을 눌러 여세요';
+  $('insH').textContent = '설치했습니다'; $('insLead').textContent = '아이콘이 생기기까지 잠깐 걸릴 수 있습니다. ' + where + '의 ‘원고넘김’을 눌러 여세요.';
+  for (const id of ['insNow', 'insSteps', 'insHave', 'insChrome']) $(id).hidden = true;
+}
+function insShow(back, label){
+  insHome = back; $('insBack').textContent = label;
+  for (const e of $('ins').querySelectorAll('[data-on]')) e.hidden = !e.dataset.on.split(' ').includes(TYPE);
+  clearTimeout(insWait);
+  insWait = window.sermonInstall ? 0 : setTimeout(() => { insWait = 0; insUI(); }, 45000);      // 브라우저는 30초쯤 써 보신 뒤에 설치 창을 건네줍니다. 그래도 안 오면 기다리시라는 말을 거둡니다
+  if (insFull) insDone();
+  else {
+    $('insH').textContent = ({iphone: '아이폰에', ipad: '아이패드에', tablet: '태블릿에', phone: '휴대폰에', pc: 'PC에', mac: 'Mac에'}[kind] || '이 기기에') + ' 설치하기';
+    insUI();
+  }
+  $('gate').hidden = true; $('ins').hidden = false; scrollTo(0, 0);
+}
+function insHide(){ $('ins').hidden = true; insHome(); }
+async function insPrompt(){
+  const e = window.sermonInstall;
+  if (!e) return false;
+  window.sermonInstall = null; insUI();      // 설치 창은 한 번만 띄울 수 있습니다. 취소하시면 브라우저가 새것을 건네줍니다
+  try { await e.prompt(); if ((await e.userChoice).outcome === 'accepted') insDone(); return true; }
+  catch (_) { return false; }                // 설치 창을 못 띄우면 그림 안내로 갑니다
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.sermonInstall = e; insUI(); });      // 앱으로 바뀐 뒤에도 쓸 수 있게 window에 둡니다
+window.addEventListener('appinstalled', () => { window.sermonInstall = null; insDone(); });
+$('insGo').addEventListener('click', async () => {
+  if (insFull || TYPE !== 'samsung' && await insPrompt()) return;
+  history.pushState('ins', '');               // 휴대폰의 '뒤로'를 눌러도 첫 화면으로 돌아오게
+  insShow(() => { $('gate').hidden = false; }, '뒤로');
+});
+window.addEventListener('popstate', () => { if (!$('ins').hidden) insHide(); });
+$('insNow').addEventListener('click', insPrompt);
+$('insChrome').addEventListener('click', () => goOut('?install'));
+$('insCopy').addEventListener('click', async () => { $('insCopy').textContent = await copy(HERE + '?install') ? '주소를 복사했습니다' : HERE + '?install'; });
+$('insBack').addEventListener('click', () => { if (history.state === 'ins') history.back(); else insHide(); });
+
+/* ----- 첫 화면 열기. home: 쓰던 앱으로 돌아가는 길(앱에서 '키 넣기'를 눌러 왔을 때) ----- */
+function gate(home){
+  const was = !!(rec.key || rec.trial), again = was && (rec.key || rec.stop || over());      // 평가판이 아직 남았는데 받아 둔 앱이 없어졌으면 처음 화면에서 다시 받습니다
   $('gate').hidden = false;
-  mineUI();
-  if (INAPP && !rec.key) inappUI();
-  else if (DROID && /SamsungBrowser/i.test(UA)) $('samsung').hidden = false;
-  if (rec.stop || over()) gone();
-  // 전에 넣은 키가 있으면(멈췄던 키를 다시 켜 주신 경우 등) 저절로 한 번 확인합니다.
-  if (rec.key && navigator.onLine !== false) enter(rec.key, true);
-  else if (rec.key){
-    say('인터넷에 연결되면 키를 확인하고 앱을 다시 받습니다.');
+  mineUI(); insUI();
+  if (INAPP && !was) inappUI(); else view(again || home ? 'key' : 'begin');
+  if (!INAPP && !home && DROID && /SamsungBrowser/i.test(UA)) $('samsung').hidden = false;
+  if (home){
+    $('mine').hidden = true;
+    lead('받으신 키를 넣어 주세요.', '쓰시던 원고와 설정은 그대로 이어집니다.');
+    $('keyBack').textContent = '쓰던 화면으로 돌아가기'; $('keyBack').hidden = false; $('keyBack').onclick = home;
+    $('keyIn').focus();
+  }
+  // 전에 넣은 키나 평가판이 있으면(기간을 늘려 주셨거나, 멈췄던 키를 다시 켜 주신 경우 등) 저절로 한 번 확인합니다.
+  else if (was && navigator.onLine !== false) enter(rec.key, true);
+  else if (was){
+    say(rec.key ? '인터넷에 연결되면 키를 확인하고 앱을 다시 받습니다.' : '');
     window.addEventListener('online', () => enter(rec.key, true), {once: true});
-  } else if (matchMedia('(pointer: fine)').matches) $('keyIn').focus();
+  }
 }
 
 /* ----- 휴대폰 리모컨: 오가는 것은 '다음 쪽' 같은 명령과 쪽 번호뿐입니다. 태블릿 쪽 코드는 앱의 14-4에 있습니다 ----- */
@@ -529,15 +735,24 @@ function remote(param){
 /* ----- 시작 ----- */
 (async () => {
   if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});   // 인터넷이 없어도 이 쪽이 열리게 합니다
-  const q = new URLSearchParams(location.search);
+  const q = new URLSearchParams(location.search), want = ['install', 'key'].find(w => q.has(w));
   if (q.has('remote')){ remote(q.get('remote')); return; }
+  if (want) history.replaceState(null, '', location.pathname);      // 이대로 홈 화면에 추가하셔도 앱이 열리게 주소를 되돌려 둡니다
   // 설교 중에 멈춘 키: 그 설교는 끝까지 하시도록 세 시간 동안은 그대로 열고, 그 뒤로는 열기 전에 먼저 확인합니다.
   const wait = rec.late && Date.now() - rec.late > 3 * 3600e3;
   // 기간이 끝난 키: 그사이 늘려 주셨을 수 있으니 열기 전에 먼저 확인합니다.
-  const app = rec.key && !rec.stop && !wait && !over() ? await appGet().catch(() => null) : null;
-  if (!app){ gate(); return; }
+  const app = (rec.key || rec.trial) && !rec.stop && !wait && !over() ? await appGet().catch(() => null) : null;
+  if (!app){
+    gate();
+    if (want === 'install' && !APPED) insShow(() => { $('gate').hidden = false; }, '뒤로');
+    if (want === 'key' && !$('begin').hidden) $('haveKey').click();
+    return;
+  }
   if (rec.url !== SERVER) keep({url: SERVER});       // 앱이 키를 다시 확인할 때 쓸 주소
-  show(app.html);
+  const home = () => show(app.html);
+  if (want === 'install'){ insUsed = true; insShow(home, '앱으로 돌아가기'); }
+  else if (want === 'key') gate(home);
+  else home();
 })();
 })();
 </script>
