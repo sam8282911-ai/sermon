@@ -664,7 +664,7 @@ function addScript(src){
 function remote(param){
   $('remote').hidden = false;
   document.title = '원고넘김 리모컨';
-  const R = {peer: null, conn: null, code: '', timer: 0, on: false}, pads = ['rNext', 'rPrev', 'rLive', 'rMic'];
+  const R = {peer: null, conn: null, code: '', timer: 0, ask: 0, on: false}, pads = ['rNext', 'rPrev', 'rLive', 'rMic'];
   const status = (s, ok) => { $('rSt').textContent = s; $('rSt').className = 'rcst' + (ok ? ' ok' : ''); };
   const pad = on => { R.on = on; for (const id of pads) $(id).disabled = !on; };
   const retry = ms => { clearTimeout(R.timer); R.timer = setTimeout(connect, ms); };
@@ -681,10 +681,10 @@ function remote(param){
     $('rMic').textContent = d.mic ? '듣기 멈춤' : '듣기 시작';
     $('rMic').classList.toggle('on', !d.mic);
   }
-  async function connect(){
-    clearTimeout(R.timer);
+  async function connect(say){
+    clearTimeout(R.timer); clearTimeout(R.ask); R.ask = 0;
     if (!R.code) return;
-    status('태블릿에 연결하는 중…');
+    status(typeof say === 'string' && /대답/.test(say) ? say : '태블릿에 연결하는 중…');
     try { if (!window.Peer) await addScript('./lib/' + PEER[0]).catch(() => addScript('https://cdn.jsdelivr.net/npm/' + PEER[1])); }
     catch (_){ status('연결 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요. 다시 시도하는 중…'); retry(5000); return; }
     if (!R.peer || R.peer.destroyed){
@@ -702,10 +702,15 @@ function remote(param){
     if (R.conn) try { R.conn.close(); } catch (_) {}
     const c = R.peer.connect('sermon-prompter-rc-' + R.code, {reliable: true}); R.conn = c;
     c.on('open', () => { if (R.conn !== c) return; pad(true); status('연결되었습니다 (번호 ' + R.code.replace(/(...)/, '$1 ') + ')', true); ls.set('sermon-rc-last', R.code); });
-    c.on('data', d => { if (R.conn === c && d && d.t === 'state') showState(d); });
+    c.on('data', d => { if (R.conn === c && d && d.t === 'state'){ clearTimeout(R.ask); R.ask = 0; showState(d); } });
     c.on('close', () => { if (R.conn !== c) return; pad(false); status('연결이 끊겼습니다. 다시 연결하는 중…'); retry(2000); });
   }
-  const send = c => { if (R.conn && R.conn.open) R.conn.send({t: 'cmd', c}); };
+  // 명령을 받은 태블릿은 곧바로 쪽 번호를 알려 옵니다. 3초가 지나도 대답이 없으면(배터리가 떨어졌거나 앱이 닫힘) 알리고 다시 잇습니다.
+  const send = cmd => {
+    const c = R.conn; if (!c || !c.open) return;
+    c.send({t: 'cmd', c: cmd});
+    if (!R.ask) R.ask = setTimeout(() => { R.ask = 0; if (R.conn === c){ pad(false); connect('태블릿이 대답하지 않습니다. 다시 연결하는 중…'); } }, 3000);
+  };
   $('rNext').addEventListener('click', () => send('next'));
   $('rPrev').addEventListener('click', () => send('prev'));
   $('rLive').addEventListener('click', () => send('live'));

@@ -2,7 +2,7 @@
 // (음성 인식은 인터넷이 있어야 합니다.)
 // 앱은 여기 없습니다. 키가 맞은 기기에만 index.html이 따로 넣어 둡니다.
 // 이 폴더의 파일을 고쳐서 다시 올릴 때는 VERSION 숫자를 하나 올리면 모든 기기가 새 파일을 받습니다.
-const VERSION = 'k2';
+const VERSION = 'k3';
 const PREFIX = 'sermon-', PAGE = PREFIX + 'page-' + VERSION, FONTS = PREFIX + 'fonts';
 const FILES = ['./', './index.html', './privacy.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
